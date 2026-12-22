@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연구실 보드</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#1b1a18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="연구실 보드">
+<style>
+ :root{--bg:#f5f5f3;--card:#fff;--ink:#1b1a18;--mut:#6c6962;--line:#e4e2dd;
+   --acc:#2f5d8a;--chip:#f0efec;--ok:#3f7d58}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;
+   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+ .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+ header{background:#fff;border-bottom:1px solid var(--line);padding:26px 0 18px}
+ h1{margin:0 0 5px;font-size:21px;letter-spacing:-.01em}
+ .sub{color:var(--mut);font-size:12.5px;max-width:720px}
+ .kpis{display:flex;gap:26px;flex-wrap:wrap;margin-top:15px}
+ .kpi b{display:block;font-size:22px;font-weight:650;line-height:1.2}
+ .kpi span{font-size:12px;color:var(--mut)}
+ .bar{background:#fff;border-bottom:1px solid var(--line);padding:12px 0}
+ .bar .wrap{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+ button.f,select,input{border:1px solid var(--line);background:#fff;color:var(--ink);
+   padding:6px 12px;border-radius:999px;font-size:12.5px;font-family:inherit}
+ button.f{cursor:pointer}
+ button.f.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+ input{min-width:150px}
+ #count{margin-left:auto;color:var(--mut);font-size:12.5px}
+ main{padding:22px 0 50px}
+ h2.sec{font-size:12.5px;color:var(--mut);margin:0 0 10px;font-weight:600}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(345px,1fr));gap:13px}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+   padding:15px 15px 13px;cursor:pointer}
+ .card:hover{border-color:#cdcac3}
+ .card.open{border-color:#bdb9b1}
+ .top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+ .nm{font-size:16px;font-weight:650}
+ .role{font-size:11px;color:var(--mut);border:1px solid var(--line);padding:1px 6px;border-radius:4px}
+ .plan{font-size:11px;color:#2f6b47;border:1px solid #c9e0d2;background:#f2f8f4;padding:1px 6px;border-radius:4px}
+ .now{margin:8px 0 9px;font-size:13.5px;color:#34312c}
+ .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+ .chip{font-size:11px;background:var(--chip);color:var(--mut);padding:2px 7px;border-radius:4px}
+ .chip.m{background:#eef3f8;color:#3b5f82}
+ .metrics{display:flex;gap:13px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);
+   border-top:1px solid var(--line);padding-top:9px}
+ .metrics b{color:var(--ink);font-weight:600}
+ .detail{display:none;margin-top:11px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+ .card.open .detail{display:block}
+ .detail h4{margin:0 0 3px;font-size:11.5px;color:var(--mut);font-weight:600}
+ .detail p{margin:0 0 10px;white-space:pre-line}
+ .ask{background:#f6f8fa;border-left:2px solid var(--acc);padding:8px 11px;border-radius:0 6px 6px 0;margin-bottom:10px}
+ .ask b{font-size:11.5px;color:var(--acc);display:block;margin-bottom:2px}
+ .links a{display:inline-block;margin:0 9px 4px 0;color:var(--acc);text-decoration:none;font-size:12.5px}
+ .note{color:var(--mut);font-size:12.5px;max-width:760px;margin-top:30px;padding-top:14px;
+   border-top:1px solid var(--line)}
+ .note li{margin-bottom:5px}
+ details.sec{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:11px}
+ details.sec>summary{cursor:pointer;padding:14px 17px;font-size:15px;font-weight:650;list-style:none}
+ details.sec>summary::-webkit-details-marker{display:none}
+ details.sec>summary::after{content:'＋';float:right;color:var(--mut);font-weight:400}
+ details.sec[open]>summary::after{content:'－'}
+ details.sec>summary span{display:block;font-size:12.5px;color:var(--mut);font-weight:400;margin-top:2px}
+ .body{padding:0 17px 16px}
+ ol.q{counter-reset:q;list-style:none;padding:0;margin:0}
+ ol.q li{counter-increment:q;padding:9px 0 9px 32px;position:relative;border-top:1px solid var(--line)}
+ ol.q li::before{content:counter(q);position:absolute;left:4px;top:9px;color:var(--acc);font-weight:650;font-size:13px}
+ ol.q b{display:block;font-size:13.5px}
+ ol.q em{font-style:normal;color:var(--mut);font-size:13px}
+ ul.rule{margin:0;padding-left:18px;font-size:13.5px}
+ ul.rule li{margin-bottom:6px}
+ ul.rule li:last-child{margin-bottom:0}
+ .empty{color:var(--mut);font-size:13px;padding:20px 0}
+ .callout{background:#fff;border:1px solid var(--line);border-left:3px solid var(--acc);
+   border-radius:0 10px 10px 0;padding:16px 18px;margin-bottom:22px}
+ .callout b{display:block;margin-bottom:5px;font-size:14.5px}
+ .callout p{margin:0 0 9px;font-size:13.5px;color:#3a372f}
+ .callout ul{margin:0;padding-left:18px;font-size:13.5px}
+ .callout li{margin-bottom:4px}
+ .callout code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:12.5px}
+ @media(max-width:560px){.wrap{padding:0 14px}h1{font-size:19px}.grid{grid-template-columns:1fr}
+   .bar{position:sticky;top:0;z-index:5}
+   .bar .wrap{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+   button.f,select,input{flex:0 0 auto}#count{display:none}.kpi b{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <h1>연구실 보드</h1>
+ <p class="sub">연구실 구성원이 지금 무엇을 하고 있고 어떤 방법을 쓰고 있는지 한 곳에 모았습니다. 비슷한 실험을 하는 사람을 찾을 때, 처음 쓰는 장비를 이미 돌려 본 사람을 찾을 때 활용하십시오.</p>
+ <p class="sub" style="margin-top:7px"><b>자료 출처</b> — 카드 내용은 각자의 노션 실험노트에서 가져왔습니다. 학위과정 표기와 제출 자료는 드롭박스 개인 폴더, 메일로 낸 계획서와 보고는 교수님 메일함에서 확인했습니다. '연구계획 지도 중' 표시는 이 세 가지를 합쳐 판단했습니다.</p>
+ <div class="kpis" id="kpis"></div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+ <button class="f on" data-f="all">전체</button>
+ <button class="f" data-f="active">이번 달 활동</button>
+ <button class="f" data-f="plan">연구계획 지도 중</button>
+ <select id="proj"><option value="">과제 전체</option></select>
+ <select id="meth"><option value="">방법 전체</option></select>
+ <input id="q" type="search" placeholder="이름·내용 검색">
+ <span id="count"></span>
+</div></div>
+
+<main class="wrap">
+ <div class="callout">
+  <b>이 보드는 노션 실험노트에서 만들어집니다</b>
+  <p>카드 내용은 각자가 노션 <i>MM Research notebook</i>에 쓴 기록에서 나옵니다. 노트를 쓰지 않으면 보드에 아무것도 올라오지 않고, 같은 주제를 찾는 사람이 나를 찾아올 수도 없습니다. 노션은 연구실이 함께 쓰는 기록입니다.</p>
+  <ul>
+   <li><b>매일 씁니다.</b> 날짜를 반드시 넣고 제목에 이름을 괄호로 적습니다. 예: <code>2026-12-22 실험노트 (홍길동)</code></li>
+   <li><b>과제 태그를 답니다.</b> 과제별로 모아 볼 수 있고 연차보고서를 쓸 때 그대로 쓰입니다.</li>
+   <li><b>남의 노트를 읽습니다.</b> 같은 장비를 쓰는 사람이 어제 어디서 막혔는지 노션에 남아 있습니다.</li>
+  </ul>
+  <p style="margin-bottom:0">노트에 무엇을 어떻게 적을지는 아래 <b>실험노트 기준 8가지</b>에 정리해 두었습니다.</p>
+ </div>
+
+ <h2 class="sec">구성원 — 최근 기록순</h2>
+ <div class="grid" id="grid"></div>
+ <div class="empty" id="empty" style="display:none">조건에 맞는 사람이 없습니다.</div>
+
+ <h2 class="sec" style="margin-top:30px">연구를 시작하기 전에</h2>
+
+ <details class="sec"><summary>연구계획 점검 10문항<span>계획서를 내기 전에 스스로 답해 보십시오</span></summary>
+ <div class="body"><ol class="q">
+  <li><b>이 연구로 새로 밝힐 사실 하나는 무엇인가</b><em>선행연구가 이미 밝힌 내용과 나란히 적어 보십시오. 둘이 구분되지 않으면 아직 연구 질문이 아닙니다.</em></li>
+  <li><b>그 사실을 무엇으로 재는가</b><em>주장하는 것과 측정하는 것이 대응해야 합니다. "늘었다"고 말하려면 그 양을 재는 단계가 설계 안에 있어야 합니다.</em></li>
+  <li><b>어떤 결과가 나와도 다음을 정할 수 있는가</b><em>한쪽 결과가 나와야만 다음 단계가 진행되는 설계는 위험합니다. 결과별 대응을 표로 정리하십시오.</em></li>
+  <li><b>멈출 기준은 무엇인가</b><em>어디까지 해서 결과가 나오지 않으면 접을지 미리 숫자로 정합니다. 효과가 나올 때까지 조건을 키우는 것은 계획이 아닙니다.</em></li>
+  <li><b>대조군은 무엇인가</b><em>처리하지 않고 관찰만 한 축으로 인과를 말하고 있지 않은지 확인하십시오.</em></li>
+  <li><b>반복 수와 표본 수를 숫자로 적었는가</b><em>"충분히"는 숫자가 아닙니다.</em></li>
+  <li><b>그 측정법을 실제로 세팅할 수 있는가</b><em>연구실에 해 본 사람이 있는지, 없다면 익히는 데 얼마나 걸리는지 먼저 따져 보십시오. 위 보드에서 찾을 수 있습니다.</em></li>
+  <li><b>예비시험을 했는가</b><em>본실험 전에 작은 규모로 전제를 확인합니다. 전제가 틀리면 본실험 전체를 다시 해야 합니다.</em></li>
+  <li><b>결론이 측정 범위를 넘지 않는가</b><em>화분 실험으로 현장 위해성을 말할 수 없고, 유전자 하나로 공중보건 위험을 말할 수 없습니다. 모델 연구이면 모델이라고 씁니다.</em></li>
+  <li><b>비용과 기간이 밝힐 사실의 크기에 맞는가</b><em>탐색 수준의 질문에 큰 비용을 쓰는 설계는 승인받기 어렵습니다.</em></li>
+ </ol></div></details>
+
+ <details class="sec"><summary>실험노트 기준 8가지<span>다른 사람이 읽고 재현할 수 있도록</span></summary>
+ <div class="body"><ul class="rule">
+  <li><b>날짜를 반드시 넣습니다.</b> 제목에 이름과 날짜를 함께 적습니다.</li>
+  <li><b>목적 → 방법 → 결과 → 한계 순으로 씁니다.</b> 무엇을 왜 했고 어떻게 됐는지가 드러나야 합니다.</li>
+  <li><b>조건을 숫자로 적습니다.</b> 농도, 부피, 시간, 온도, 기기 설정, 시약 lot. 반년 뒤 같은 실험을 다시 할 때 필요한 정보입니다.</li>
+  <li><b>안 된 것도 적습니다.</b> 그 데이터를 왜 채택하지 않았는지까지 적어야 다음 사람이 같은 자리에서 멈추지 않습니다.</li>
+  <li><b>사실과 판단을 구분합니다.</b> 측정값, 거기서 끌어낸 추론, 아직 확인하지 못한 가설을 섞어 쓰지 않습니다.</li>
+  <li><b>템플릿 제목만 남기지 않습니다.</b> 내용이 없으면 기록이 아닙니다.</li>
+  <li><b>사진과 그래프를 넣습니다.</b> 플레이트 배치, 밴드, 식물 상태는 글보다 사진이 정확합니다.</li>
+  <li><b>다음 할 일을 마지막에 한 줄 남깁니다.</b> 다음에 앉았을 때 바로 이어서 할 수 있습니다.</li>
+ </ul></div></details>
+
+ <details class="sec"><summary>학위 계획 원칙<span>예외 없이 적용합니다</span></summary>
+ <div class="body"><ul class="rule">
+  <li><b>학위 계획은 시켜서 내는 것이 아닙니다.</b> 학위를 할 생각이 있는 사람이 실험을 시작하기 전에 스스로 냅니다. 교수는 기다리는 쪽이고 학생이 움직이는 쪽입니다.</li>
+  <li><b>학위 관련 논의는 메일로 합니다.</b> 학위 계획과 진도 파일은 모두 메일로 제출합니다.</li>
+  <li><b>구두보고는 인정하지 않습니다.</b> 말로 한 것은 기록이 아닙니다.</li>
+  <li><b>교수와 논의하지 않은 학위 계획은 인정하지 않습니다.</b> 졸업 테마는 미리 보내 합의를 받습니다.</li>
+  <li><b>연구실 규칙은 임의로 해석하지 않습니다.</b> 사소한 사안은 방장 지시를 따릅니다.</li>
+ </ul></div></details>
+
+ <div class="note">
+  <strong>보드 이용 안내</strong>
+  <ul>
+   <li>카드를 누르면 최근에 한 일과 그 사람에게 물어보면 좋은 것이 펼쳐집니다.</li>
+   <li>방법 필터를 쓰면 그 장비나 기법을 실제로 다뤄 본 사람만 남습니다. 장비를 처음 쓸 때는 혼자 시작하지 말고 먼저 물어보십시오.</li>
+   <li>최근 기록 날짜는 노션 실험노트 기준입니다. 연구 진도가 아니라 기록을 남긴 시점입니다.</li>
+   <li>학위 주제는 아직 다듬는 중인 경우가 많습니다. 확정된 제목이 아닙니다.</li>
+   <li>실험 원본 자료(계획서, 발표자료, 원고, 원시 데이터)는 드롭박스 본인 폴더에 둡니다. 노션에는 그날 한 일과 판단을 적습니다.</li>
+   <li><b>연구계획 지도 중</b> 표시는 연구계획을 내고 교수님과 지도를 주고받는 중이라는 뜻입니다.</li>
+   <li><b>메일 제출</b> 표시는 최근 45일 안에 계획서나 보고를 메일로 낸 사람입니다. 구두 보고나 카카오톡은 제출로 보지 않습니다. 2026-12-22 기준 백승우(12-18 석사학위졸업실험계획서), 최다예(12-01 실험 설계안), 전아정(11-26 과제 진행 현황) 세 명입니다.</li>
+   <li>이 보드는 연구실 밖에서도 열립니다. 그래서 투고 전 연구의 구체적인 내용은 일부러 뭉뚱그려 적었습니다. 균주 이름, 물질 이름, 공동연구 기업 이름, 아직 발표하지 않은 결과 수치는 넣지 않았습니다. 자세한 내용은 노션 실험노트를 보거나 본인에게 직접 물어보십시오.</li>
+   <li>내용이 틀렸거나 빠진 방법이 있으면 알려 주시면 고치겠습니다.</li>
+  </ul>
+ </div>
+</main>
+
+<script>
+const TODAY=new Date();
+const days=d=>Math.round((TODAY-new Date(d+'T00:00:00'))/864e5);
+
+const M=[
+{n:'전아정',plan:true,mail:'메일 보고 — 2026-11-26 과제 월간 진행 현황과 향후 실험 계획을 공동연구 기업에 보냈다.',r:'대학원생',note:'2026-12-21',proj:['기업 공동연구','토양양분과제'],
+ meth:['WGS 외주','균 순수분리','ddPCR','논문 작성','문헌 스크리닝'],
+ now:'세균 유전체 Data Note 원고 마무리, 환경 시료에서 균 순수분리',
+ recent:'유전체 Data Note 원고를 투고용으로 마무리해 교수님께 보냈다. Figshare에 데이터를 올려 DOI를 받고 원고 표에 반영했고, 균주 기탁번호도 넣었다. 갯벌 유래 균주는 염 농도를 높인 플레이트에서 콜로니 형태별로 picking해 순수분리 중이고, 무질소 배지 조성을 확정했다. SynCom ddPCR은 8칸 스트립용 간단 프로토콜을 만들었다.',
+ ask:'Figshare에 데이터 올리고 DOI 받는 절차, Data Note 형식으로 원고 쓰는 법, 외주 시퀀싱 보내기, 균 순수분리.',
+ url:'https://app.notion.com/p/43e1ab3212568051a203f0c57dd1655a'},
+
+{n:'이부건',r:'석사 (2026-1 입학)',note:'2026-12-21',proj:['기업 공동연구','미생물다양성과제'],
+ meth:['ddPCR','이미지 분석','마우스 해부','DNA 희석'],
+ now:'오이 품종 스크리닝 이미지 분석과 잿빛곰팡이 재분석 교차검토',
+ recent:'오이 스크리닝 발표자료를 수정하면서, 손실 일자 기록이 없어 시점 보정이 안 되는 문제를 어떻게 다룰지 다시 검토했다. 방향은 새 실험 없이 결손 면적 측정법과 카메라 민감도 분석으로 논문 1편을 쓰는 쪽으로 잡았다. 잿빛곰팡이 분석 3건은 코드와 생성 CSV를 읽기 전용으로 교차검토했다. 앞서 11월에는 마우스 13개체 실험을 하며 학부생들에게 해부와 장 세척을 가르쳤다.',
+ ask:'마우스 해부와 장 세척 실습, ddPCR 대량 샘플 배치, 식물 이미지에서 병반·결손 면적 재는 법, 분석 코드 교차검토.',
+ url:'https://app.notion.com/p/43d1ab32125680b397b3f2d2db2cff86'},
+
+{n:'이소윤',plan:true,r:'학부연구생',note:'2026-12-21',proj:[],
+ meth:['효소 반응','amplicon','문헌 정리'],
+ topic:'사포닌계 화합물의 탈당화(생물전환)와 토양·뿌리 ARG',
+ now:'상업용 복합 효소 제제로 사포닌계 화합물을 전환할 수 있는지 문헌 검토',
+ recent:'Celluclast, Viscozyme, Pectinex 세 제제의 구성 효소와 작용 조건을 표로 정리했다. 표적 사포닌의 당을 떼려면 β-glucosidase와 β-xylosidase 활성이 필요한데, 셋 중 Celluclast가 두 활성 모두 보고되어 근거가 가장 분명하다고 봤다. β-glucanase와 β-glucosidase는 다른 효소라서 다당류 분해 활성이 있다고 사포닌의 당을 뗄 수 있는 건 아니라는 점도 적어 뒀다.',
+ ask:'효소 제제 고르는 기준, 활성 단위가 제각각일 때 비교하는 법, amplicon 2차 PCR과 정제.',
+ url:'https://app.notion.com/p/43d1ab32125680e78bf6c5ef9f7e7624'},
+
+{n:'이수빈',plan:true,r:'학부 4학년',note:'2026-12-21',proj:[],
+ meth:['amplicon 분석','통계','GC-FID','SCFA'],
+ topic:'토양과 임상에서 나온 항생제 내성 유전자의 유전체 구조 비교',
+ now:'접종 처리구의 근권 군집을 amplicon으로 분석',
+ recent:'시료별 리드 수 차이를 없애려고 가장 작은 1,438리드로 맞춰 100회 평균했다. 시료 내 다양성은 주차별 검정에서 모두 유의했고, 시료 사이 거리는 PERMANOVA로 처리구 차이를 봤다. 8주차는 그룹 내 퍼짐도 달라서 중심 차이만으로 설명하지 않도록 적어 뒀다. 튀는 시료 하나를 빼고 다시 해도 결론이 유지되는지 확인했다. 앞서 분변 SCFA의 GC 전처리와 장비 운용 문서도 만들었다.',
+ ask:'rarefaction과 alpha·beta diversity 분석, PERMANOVA와 PERMDISP 해석, 다중비교 보정. GC-FID로 SCFA 재는 전 과정 문서가 있다.',
+ url:'https://app.notion.com/p/43d1ab321256800f9d1fd76fa40a72df'},
+
+{n:'이경서',plan:true,r:'학부 (24학번)',note:'2026-12-21',proj:[],
+ meth:['배지 제조','PGPR 기능 평가'],
+ topic:'노출 전 평균 ARG 사본 수로 이종내성을 예측할 수 있는가',
+ now:'PGPR 기능 평가용 선택배지 제조 실습',
+ recent:'Urea agar, Phosphate agar, Silicate agar 세 가지를 만들었다. 요소는 열에 분해되니 따로 필터 멸균해야 하고, 불용성 성분이 든 배지는 분주할 때 고르게 섞이도록 주의해야 한다는 점을 기록했다. 배지마다 pH 조절과 멸균 방법이 다르고 그것이 재현성에 영향을 준다는 것도 적었다.',
+ ask:'기능 평가용 선택배지 만드는 법. 요소·인산·규산 배지를 직접 만들어 봤다.',
+ url:'https://app.notion.com/p/43d1ab32125680bdbb85c08ecce57ce7'},
+
+{n:'하지수',r:'',note:'2026-12-21',proj:[],
+ meth:['시약 관리','GC 전처리','식물 계측'],
+ now:'시약장 정리와 시약별 용도·위험성 정리',
+ recent:'Trehalose, Sodium cacodylate, L-Leucic acid, Lead nitrate의 용도와 주의사항을 정리했다. 완충제로 쓰여도 비소를 포함해 독성이 높은 시약이 있고, 수화물은 결정수 때문에 몰농도 계산 시 분자량이 달라진다는 점을 적었다. 중금속 폐액은 지정된 절차로 따로 버려야 한다는 것도 함께 정리했다.',
+ ask:'시약 보관과 폐기 기준, 수화물 몰농도 계산, GC 전처리.',
+ url:'https://app.notion.com/p/43d1ab3212568027a7bced664432db19'},
+
+{n:'권무혁',r:'대학원생',note:'2026-12-18',proj:['미생물다양성과제','박과류 과제'],
+ meth:['포자현탁액','접종','균주 기탁','특허'],
+ now:'오이 6품종 잿빛곰팡이 접종방법별 비교시험',
+ recent:'배양 평판에서 포자현탁액을 만들고 hemocytometer로 형태별로 셌다. 오이 6품종을 Spray, Wound+Spray, Injection 세 방법으로 품종당 5개체씩 90개체에 접종했다. 기존 흰가루병 저항성·감수성 구분과 잿빛곰팡이 반응은 별개로 평가하기로 했다. 접종 후 비닐로 덮고 가습기로 환경을 관리한다.',
+ ask:'포자현탁액 제조와 계수, 접종 방법별 차이, KACC 기탁 서류, 특허 균주 관리.',
+ url:'https://app.notion.com/p/43a1ab3212568067ad12e75df57812f3'},
+
+{n:'박숙희',r:'석사 (2026-2 입학)',note:'2026-12-18',proj:[],
+ meth:['qTOF','대사체','세포배양','Western blot'],
+ now:'qTOF 런 종료와 대사체 정량 분석',
+ recent:'90회 주입을 마치고 컬럼과 라인을 세척한 뒤 기기를 정리했다. 남은 시료와 추출액은 −80°C에 보관했다. 다음은 검량선 R²와 QC RSD, blank를 확인하고 함량을 계산해 작물별로 비교하는 단계다.',
+ ask:'qTOF 운용과 대사체 정량, 검량선·QC 기준 확인, C2C12 계대, 배지 제조.',
+ url:'https://app.notion.com/p/43a1ab3212568082a11cce2e1ca6ae67'},
+
+{n:'권태훈',r:'석사 (2026-1 입학)',note:'2026-12-18',proj:[],
+ meth:['동물실험 승인','세포독성','CCK-8','LDH'],
+ now:'90일 반복 경구 노출 동물실험 승인 신청',
+ recent:'산업용 화학물질이 장·장내미생물·신장에 주는 영향을 보기 위한 동물실험승인신청서를 윤리위원회에 냈다. 군을 나눈 반복 노출 설계다. 승인과 시설 준비가 끝나기 전에는 동물을 주문하거나 반입하지 않기로 했다. 앞서 신장세포 독성시험을 선행으로 돌렸다.',
+ ask:'동물실험 승인 신청서 쓰는 법과 절차, CCK-8·LDH 판독, 대조 조건이 깨졌을 때의 판단.',
+ url:'https://app.notion.com/p/43d1ab32125680cd9bd4cacfa760a0d9'},
+
+{n:'현유진',r:'',note:'2026-12-17',proj:['기업 공동연구'],
+ meth:['ddPCR','PacBio 16S','MDA'],
+ now:'기업 공동연구 피부 시료 ddPCR, 표적을 늘려 진행 중',
+ recent:'추가 표적으로 피부 plate 3장을 돌렸다. 앞서 16S와 균종 특이 표적 plate를 분석하고, MDA로 증폭한 DNA로 PacBio full-length 16S PCR을 진행했다. 그 과정에서 Skin plate에 Gut plate용 reverse barcode를 잘못 써 같은 cell 안에서 조합이 겹쳤고, 다른 barcode로 재증폭해 풀었다.',
+ ask:'ddPCR 배치와 희석 조건, PacBio 16S barcode 설계, MDA 증폭. barcode 중복은 직접 겪어서 안다.',
+ url:'https://app.notion.com/p/43c1ab321256803393dcf8c3c42a22d0'},
+
+{n:'피준석',plan:true,r:'석사 (2026-1 입학)',note:'2026-12-15',proj:['토양양분과제'],
+ meth:['미세플라스틱 처리','동결건조','성분 추출'],
+ topic:'병풀에 미세플라스틱을 노출했을 때의 생리 반응과 근권균 접종 효과',
+ now:'병풀 미세플라스틱 처리와 약용작물 유용성분 추출',
+ recent:'병풀 미세플라스틱 환경을 만들기 위해 0.1, 0.5, 1, 2%를 무게 기준으로 처리하고 건조했다. 동결건조한 레몬밤, 로즈마리, 백리향을 액체질소로 가루 내고 80% MeOH로 유용성분을 추출했다.',
+ ask:'액체질소 분쇄와 동결건조 시료 다루기, MeOH 성분 추출, pot 실험 상토 배합.',
+ url:'https://app.notion.com/p/43a1ab321256803884f5d444dedaede0'},
+
+{n:'김민서',plan:true,r:'석사 (2026-1 입학)',note:'2026-12-15',proj:['미생물다양성과제'],
+ meth:['16S PCR','대사체 의뢰','유전체 분석'],
+ topic:'서로 다른 생활사 조건에서 특정 효소 유전자군이 받는 선택압',
+ now:'16S PCR 의뢰와 대사체 분석용 배양액 준비',
+ recent:'16S PCR을 외부에 의뢰했고, 대사체 분석 의뢰용으로 배양액을 필터링했다. 앞서 선택압 검정의 재현성을 확인하는 작업과 오픈소스 기여를 했고 유전체 보고 논문도 썼다.',
+ ask:'외부 분석 의뢰 준비, 선택압 검정(RELAX), 유전체 보고 논문 쓰는 법.',
+ url:'https://app.notion.com/p/4371ab321256805481f9c340e8df9715'},
+
+{n:'백승우',plan:true,mail:'메일 제출 — 2026-12-18 석사학위졸업실험계획서. 교수님 회신 받고 예비실험부터 하기로 했다.',r:'석사 (2026-1 입학)',note:'2026-12-11',proj:['미생물다양성과제','드론과제'],
+ meth:['파종·이식','현장실증'],
+ topic:'PBAT·PE 멀칭필름 미세플라스틱이 상추에 주는 영향',
+ now:'오이 품종 시험용 이식과 신규 파종',
+ recent:'오이 6종을 20개씩 옮겨 심고, 8종을 새로 파종했다. 오이방 식물체를 멸균 폐기하고 트레이도 정리했다. 앞서 드론과제 농가별 리포트를 썼고, Priestia megaterium 완전유전체 논문은 게재 승인됐다.',
+ ask:'유전체 논문 쓰는 과정, 오이 재배 관리와 트레이 운영, 농가 현장 데이터 정리.',
+ url:'https://app.notion.com/p/4371ab321256800780c4f5d3040c25f1'},
+
+{n:'최다예',plan:true,mail:'메일 제출 — 2026-12-01 실험 설계안 검토 요청. 12-02까지 메일로 오갔다.',r:'석사 (2026-1 입학)',note:'2026-12-11',proj:[],
+ meth:['파종·이식','시료 전처리'],
+ topic:'배수 직후 ACC 분해균 처리로 침수된 콩의 회복이 빨라지는가',
+ now:'오이 품종 이식·파종, 침수 콩 예비실험 준비',
+ recent:'오이 6종을 pot에 옮겨 심고 3종을 추가로 파종했다. 앞서 녹조 조사 면봉 시료를 전처리했다. 학위 쪽은 본실험 전에 침수로 에틸렌이 실제 나오는지 확인하는 예비실험부터 하기로 방향을 잡았다.',
+ ask:'오이 이식과 파종, 면봉 시료 전처리. 에틸렌 측정을 같이 세팅할 사람을 찾고 있다.',
+ url:'https://app.notion.com/p/4351ab321256809497a3da01ebf19bc7'},
+
+{n:'이채진',r:'석사 (2025-2 입학)',note:'2026-12-11',proj:[],
+ meth:['샷건 메타지놈','amplicon','RNA-seq'],
+ now:'졸업실험 샷건 파일럿 분석',
+ recent:'졸업실험의 샷건 파일럿 데이터를 분석하고 연구계획 상담을 받았다. 앞서 메주 amplicon 라이브러리 QC와 밀웜 RNA-seq 분석을 했다.',
+ ask:'샷건 파일럿을 어떻게 설계하고 분석했는지, amplicon 라이브러리 QC, RNA-seq 결과 보기.',
+ url:'https://app.notion.com/p/4351ab321256808e9fc7c0f4c9d3ccf9'},
+
+{n:'주진우',r:'석사 (2026-1 입학)',note:'2026-12-09',proj:['토양양분과제'],
+ meth:['통계','계통분석','프라이머 설계','현장 시험'],
+ now:'현장 오이 SynCom 시험 수확 자료 정리와 처리구 비교',
+ recent:'12월 8일 수확한 오이의 생체중량과 뿌리무게를 처리구별로 비교했다. 다만 처리가 줄 단위로 배치되어 있어 개체 단위 p값은 과대평가될 수 있고, 줄 위치와 처리가 교락될 수 있다는 점을 한계로 적었다. 튀는 값 두 개는 입력 오류인지 확인 대상으로 남겼다.',
+ ask:'처리가 구역 단위로 배치된 시험을 어떻게 분석하는지, 계통수 만들기(EzBioCloud·MEGA), 균주 특이 프라이머 설계, 시약 조제 계산.',
+ url:'https://app.notion.com/p/4321ab32125680859c67d759c866d5b3'},
+
+{n:'장기문',plan:true,r:'석사 (2026-2 입학)',note:'2026-12-04',proj:['LBP과제'],
+ meth:['viability dye','혐기배양','논문 작성'],
+ topic:'항생제 농도 조절만으로 병원균 억제와 공생균 보존이 되는가',
+ now:'생균·사균 구분용 염료 비교와 논문 수정',
+ recent:'장내 공생균에 PMA, EMA, PMAxx 세 염료를 처리한 뒤 DNA를 뽑아 생균과 사균 농도를 쟀다. 균주에 맞는 염료를 고르려는 작업이다. 쿨링포그 논문은 피드백을 받아 수정했다.',
+ ask:'viability dye로 생균만 정량하는 법, 염료 선택 기준, 혐기 배양, 논문 리비전 대응.',
+ url:'https://app.notion.com/p/42c1ab321256802a9847f7afe1c87b89'},
+
+{n:'김익환',r:'대학원생',note:'2026-12-04',proj:['LBP과제'],
+ meth:['유세포','혐기배양','SOP','특허'],
+ now:'유세포 장비 기준선 재정의와 사균군 DNA 유실 원인 검토',
+ recent:'검출기 전압을 고정값으로 두면 장비가 바뀔 때 적격성 보고서가 무효가 되는 문제가 있어, 보정 비드 목표값 ±15% 허용 범위로 기준 체계를 바꿨다. 사균 무처리군과 생균 무처리군의 정량값 차이를 두고 추출 전 DNA 유실 가능성을 문헌과 대조해 검토했다. 특허 명세서 초안의 실측치를 원시 데이터와 전수 대조해 오류를 찾아냈다. 앞서 SYTO 9/PI 생사판별 측정에서는 시료 부피가 권고 하한에 못 미쳐 생균율을 채택하지 않았다.',
+ ask:'유세포 생사판별과 장비 적격성 기준 잡기, SOP 쓰는 법, 명세서 수치를 원시 데이터와 대조하는 법.',
+ url:'https://app.notion.com/p/4321ab321256808c9ed9cf157f0b1f66'},
+
+{n:'염채은',plan:true,r:'학부 4학년',note:'2026-11-26',proj:[],
+ meth:['시약 조제'],
+ topic:'토양 ARG의 총개수로 항생제 사용의 위험을 평가하는 것이 타당한가',
+ now:'기초 시약 조제와 연구계획 다듬기',
+ recent:'1x PBS 1 L를 만들고 각 성분이 왜 들어가는지 정리했다. 등장성, 생리적 칼륨 농도, 인산 완충쌍의 역할을 적어 뒀다.',
+ ask:'PBS 조제와 각 성분의 역할. 시약을 왜 그렇게 만드는지 정리해 둔 기록이 있다.',
+ url:'https://app.notion.com/p/4241ab3212568031ba31f123b397f98d'},
+
+{n:'박시현',plan:true,r:'대학원생',note:'2026-11-26',proj:['토양양분과제'],
+ meth:['IVIS','snRNA-seq','Py-GC/MS','메타분석','메타지놈'],
+ now:'마우스 조직 형광 정량과 토양 유기물 분석 전처리 검토',
+ recent:'형광 표지 입자의 조직 신호를 표준곡선으로 환산했다. 근육 snRNA-seq 재현 묶음을 만들어 다시 돌려도 같은 결과가 나오는지 확인했다. 분변 Py-GC/MS 결과를 정리하고, 토양 수용성 유기물의 FT-ICR MS 전처리 절차를 문헌과 대조했다.',
+ ask:'IVIS 형광 정량과 표준곡선, snRNA-seq 분석 재현성 확보, 메타분석 문헌 선별, 근권 메타지놈 해석.',
+ url:'https://app.notion.com/p/4281ab3212568009a46efa553eb9779a'},
+
+{n:'김태호',r:'석사 (2025-1 입학)',note:'2026-11-24',proj:['기업 공동연구','토양양분과제'],
+ meth:['field 조성','amplicon','샘플링'],
+ now:'갈대 field 조성과 병풀 근권 amplicon 설계',
+ recent:'갈대 field 실험 환경을 조성하고 로즈마리를 샘플링했다. 약용작물 재배시험의 근권토양 전체를 16S V4 amplicon으로 분석하기로 했다. 재배 주차와 처리구에 따른 군집 변화를 보려는 설계다.',
+ ask:'field 실험 조성과 샘플링 설계, 대량 시료 amplicon 계획 세우기.',
+ url:'https://app.notion.com/p/4221ab321256803ea31ecbe800b97acc'},
+
+{n:'정승연',r:'석사 (2025-1 입학)',note:'2026-11-25',proj:[],meth:[],
+ now:'최근 기록에 내용이 적혀 있지 않다',
+ recent:'최근 실험노트에 본문이 비어 있어 무엇을 하고 있는지 이 보드에서는 알 수 없다.',
+ ask:'본인이 노션에 기록을 채우면 여기에 반영된다.',
+ url:'https://app.notion.com/p/4231ab321256805f9de4c697bef01684'},
+
+{n:'권숙민',r:'대학원생',note:'2026-11-06',proj:['토양양분과제'],
+ meth:['Western blot','세포'],
+ now:'Western blot 조건 조정',
+ recent:'Western blot 2차 항체를 처리했는데 목표 밴드와 저분자 ladder가 보이지 않았다. 전개 시간이 길어 저분자 표적이 흘러내린 것으로 보고 시간을 줄이기로 했다. 분자량이 가까운 표적을 stripping으로 나눠 검출하는 방법도 정리했다.',
+ ask:'Western blot 전 과정, stripping으로 여러 표적 보기, lane 배치 잡기.',
+ url:'https://app.notion.com/p/4101ab321256807e80fbc8997ab769f4'}
+];
+
+const grid=document.getElementById('grid');
+function card(p){
+  const gn=days(p.note);
+  const el=document.createElement('div');
+  el.className='card';
+  el.dataset.active=gn<=31?'1':'0';
+  el.dataset.plan=p.plan?'1':'0';
+  el.dataset.proj=(p.proj||[]).join('|');
+  el.dataset.meth=(p.meth||[]).join('|');
+  el.dataset.text=(p.n+' '+(p.now||'')+' '+(p.recent||'')+' '+(p.ask||'')+' '+(p.topic||'')+' '+(p.meth||[]).join(' ')+' '+(p.proj||[]).join(' ')).toLowerCase();
+  el.innerHTML=`
+   <div class="top"><span class="nm">${p.n}</span>${p.r?`<span class="role">${p.r}</span>`:''}${p.plan?'<span class="plan">연구계획 지도 중</span>':''}${p.mail?'<span class="plan" style="background:#1d3a2a;color:#7fd6a2">메일 제출</span>':''}</div>
+   <div class="now">${p.now}</div>
+   <div class="chips">${(p.proj||[]).map(x=>`<span class="chip">${x}</span>`).join('')}${(p.meth||[]).map(x=>`<span class="chip m">${x}</span>`).join('')}</div>
+   <div class="metrics"><span>최근 기록 <b>${p.note}</b></span></div>
+   <div class="detail">
+     ${p.topic?`<h4>학위 · 연구 주제</h4><p>${p.topic}</p>`:''}
+     <h4>최근에 한 일</h4><p>${p.recent}</p>
+     ${p.mail?`<h4>교수님께 낸 것</h4><p>${p.mail}</p>`:''}
+     <div class="ask"><b>물어보면 좋은 것</b>${p.ask}</div>
+     <div class="links"><a href="${p.url}" target="_blank" rel="noopener">최신 실험노트 열기</a></div>
+   </div>`;
+  el.addEventListener('click',e=>{if(e.target.tagName!=='A')el.classList.toggle('open')});
+  return el;
+}
+M.forEach(p=>grid.appendChild(card(p)));
+
+const projSet={},methSet={};
+M.forEach(p=>{(p.proj||[]).forEach(x=>projSet[x]=(projSet[x]||0)+1);
+              (p.meth||[]).forEach(x=>methSet[x]=(methSet[x]||0)+1)});
+const ps=document.getElementById('proj'), ms=document.getElementById('meth');
+Object.keys(projSet).sort((a,b)=>projSet[b]-projSet[a]).forEach(k=>{
+  const o=document.createElement('option');o.value=k;o.textContent=`${k} (${projSet[k]})`;ps.appendChild(o)});
+Object.keys(methSet).sort().forEach(k=>{
+  const o=document.createElement('option');o.value=k;o.textContent=`${k} (${methSet[k]})`;ms.appendChild(o)});
+
+document.getElementById('kpis').innerHTML=
+ [['구성원',M.length],['과제',Object.keys(projSet).length],['정리된 방법',Object.keys(methSet).length]]
+ .map(k=>`<div class="kpi"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+
+let F='all';
+function apply(){
+  const P=ps.value, ME=ms.value, Q=document.getElementById('q').value.trim().toLowerCase();
+  let v=0;
+  document.querySelectorAll('.card').forEach(c=>{
+    let ok = F==='all' || c.dataset[F]==='1';
+    if(ok&&P) ok=c.dataset.proj.split('|').includes(P);
+    if(ok&&ME) ok=c.dataset.meth.split('|').includes(ME);
+    if(ok&&Q) ok=c.dataset.text.includes(Q);
+    c.style.display=ok?'':'none'; if(ok)v++;
+  });
+  document.getElementById('count').textContent=`${v}명 표시`;
+  document.getElementById('empty').style.display=v?'none':'';
+}
+document.querySelectorAll('button.f').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('button.f').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');F=b.dataset.f;apply()}));
+ps.addEventListener('change',apply);ms.addEventListener('change',apply);
+document.getElementById('q').addEventListener('input',apply);
+apply();
+</script>
+</body>
+</html>
